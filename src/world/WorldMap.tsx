@@ -11,12 +11,13 @@ import { Stars } from '../ui/LevelShell';
 
 type PlanetDef = { id: RegionId; R: number; pos: THREE.Vector3; hgt: HeightFn; color: (h: number) => string; water: boolean };
 const PLANETS: PlanetDef[] = [
+  { id: 'basics', R: 2.6, pos: new THREE.Vector3(-17, -1, 9), water: true, hgt: d => surfaceNoise(d) * 0.7 + 0.08 - 0.22 * Math.max(0, Math.sin(d.z * 5 + d.y * 2)), color: h => (h < 0.03 ? COL.sand : COL.grass) },
   { id: 'data', R: 3, pos: new THREE.Vector3(-9, 0, 3), water: true, hgt: d => surfaceNoise(d) * 0.8 + 0.06 - 0.3 * Math.max(0, Math.sin(d.x * 4 + d.y * 3)), color: h => (h < 0.03 ? COL.sand : COL.grassLight) },
   { id: 'regression', R: 3.6, pos: new THREE.Vector3(0, 2.2, -4), water: true, hgt: d => 0.05 + surfaceNoise(d) * 0.5 + 0.38 * Math.abs(Math.sin(d.x * 3) * Math.sin(d.z * 3 + 0.5)) - 0.25 * Math.max(0, Math.cos(d.y * 9)), color: h => (h < 0.02 ? COL.sand : h > 0.3 ? COL.grassLight : COL.grass) },
   { id: 'classification', R: 3.2, pos: new THREE.Vector3(9, 0, 3), water: false, hgt: d => 0.12 + surfaceNoise(d) * 0.6, color: () => '#3E7F4A' },
 ];
 const dirAt = (lon: number, lat: number) => new THREE.Vector3(Math.cos(lat) * Math.cos(lon), Math.sin(lat), Math.cos(lat) * Math.sin(lon));
-const OVERVIEW = { p: new THREE.Vector3(0, 12, 27), t: new THREE.Vector3(0, 1.5, 0) };
+const OVERVIEW = { p: new THREE.Vector3(-3, 13, 31), t: new THREE.Vector3(-3, 1.5, 1) };
 
 function Planet({ def, available, selected, onSelect, done }: { def: PlanetDef; available: boolean; selected: boolean; onSelect: () => void; done: number }) {
   const geo = useMemo(() => planetGeometry(def.R, 14, def.hgt, available ? def.color : () => '#8B93A3'), [def, available]);
@@ -24,13 +25,23 @@ function Planet({ def, available, selected, onSelect, done }: { def: PlanetDef; 
   const region = REGIONS.find(r => r.id === def.id)!;
   const place = (lon: number, lat: number, lift = 0) => onSurface(def.R, def.hgt, dirAt(lon, lat), lift);
   const decor = useMemo(() => {
+    if (def.id === 'basics') {
+      const top = place(0.4, 1.2);
+      return (
+        <group position={top.position} quaternion={top.quaternion}>
+          <Hut scale={0.8} position={[0.7, 0, -0.5]} />
+          <mesh position={[-0.2, 0.9, -0.3]}><cylinderGeometry args={[0.05, 0.06, 1.8, 6]} /><Flat color="#6B4A2B" /></mesh>
+          <mesh position={[-0.2, 1.9, -0.3]}><octahedronGeometry args={[0.28]} /><Glow color={COL.white} intensity={2.4} /></mesh>
+          <Explorer position={[-0.7, 0, 0.5]} />
+        </group>
+      );
+    }
     if (def.id === 'data') {
       const top = place(-1.2, 1.15);
       return (
         <group position={top.position} quaternion={top.quaternion}>
           <Hut scale={0.9} position={[0.6, 0, -0.4]} />
           {[0, 1, 2, 3, 4, 5].map(i => <DataCube key={i} i={i} />)}
-          <Explorer position={[-0.6, 0, 0.5]} />
         </group>
       );
     }
@@ -174,7 +185,7 @@ export function WorldMap() {
   const doneAll = LEVELS.filter(l => progress[l.id]?.done).length;
   const region = REGIONS.find(r => r.id === sel);
   const bridgeA = (a: PlanetDef, b: PlanetDef) => { const d = b.pos.clone().sub(a.pos).normalize(); return [a.pos.clone().addScaledVector(d, a.R + 0.1), b.pos.clone().addScaledVector(d, -b.R - 0.1)] as const; };
-  const [b1, b2] = [bridgeA(PLANETS[0], PLANETS[1]), bridgeA(PLANETS[1], PLANETS[2])];
+  const [b0, b1, b2] = [bridgeA(PLANETS[0], PLANETS[1]), bridgeA(PLANETS[1], PLANETS[2]), bridgeA(PLANETS[2], PLANETS[3])];
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setSel(null); };
@@ -190,6 +201,7 @@ export function WorldMap() {
           onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; }} aria-label="World map">
           <World />
           {PLANETS.map(p => <Planet key={p.id} def={p} available={avail(p.id)} selected={sel === p.id} done={doneIn(p.id)} onSelect={() => pick(p.id)} />)}
+          <Bridge a={b0[0]} b={b0[1]} />
           <Bridge a={b1[0]} b={b1[1]} />
           <Bridge a={b2[0]} b={b2[1]} />
           <Moons />
@@ -218,7 +230,7 @@ export function WorldMap() {
         <aside className="region-card panel" aria-label={region.name}>
           <div style={{ display: 'flex', alignItems: 'start' }}>
             <div style={{ flex: 1 }}>
-              <div className="eyebrow" style={{ color: region.accent }}>Island {REGIONS.indexOf(region) + 1}</div>
+              <div className="eyebrow" style={{ color: region.accent }}>Island {REGIONS.indexOf(region) + 1} of {REGIONS.length}</div>
               <h2>{region.name}</h2>
               <div className="muted">{region.subtitle}</div>
             </div>
@@ -229,7 +241,7 @@ export function WorldMap() {
             return (
               <button key={l.id} className="level-row" disabled={!ok} onClick={() => go({ name: 'level', id: l.id })}>
                 <span className={`num${p?.done ? ' done' : ''}`}>{ok ? l.n : <Lock size={15} />}</span>
-                <span className="t"><b>{l.title}</b><small>{l.tagline}</small></span>
+                <span className="t"><b>{l.title}</b><span className="tp">{l.topic}</span><small>{l.tagline}</small></span>
                 {p?.done ? <Stars n={p.stars} /> : ok ? <Play size={18} color="#22D3EE" /> : null}
               </button>
             );
@@ -241,9 +253,9 @@ export function WorldMap() {
         <div className="intro panel">
           <div style={{ flex: 1 }}>
             <h3 style={{ fontSize: 18 }}>Welcome, explorer.</h3>
-            <p>Each island teaches one part of machine learning by letting you <b style={{ color: '#E6EDF7' }}>do</b> it. No maths needed to start: the formulas appear in your notebook as you play.</p>
+            <p>Start from zero at <b style={{ color: '#E6EDF7' }}>Basecamp</b> (what ML is and its types), then learn data, regression and classification by <b style={{ color: '#E6EDF7' }}>doing</b> them. Your notes and formulas fill in as you play.</p>
           </div>
-          <button className="btn primary" onClick={() => pick('data')}>Start on Data Shore</button>
+          <button className="btn primary" onClick={() => pick('basics')}>Start at Basecamp</button>
         </div>
       )}
     </>

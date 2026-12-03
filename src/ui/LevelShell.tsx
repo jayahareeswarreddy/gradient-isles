@@ -42,6 +42,7 @@ export function LevelShell({ level, scene, children, status, result, meterLabel 
       <aside className="hud panel" aria-label="Level">
         <div className="eyebrow" style={{ color: region.accent }}>{region.name} · Level {level.n}</div>
         <h2>{level.title}</h2>
+        <div className="topic"><span>Topic</span>{level.topic}</div>
         <p className="goal"><Rich text={level.goal} /></p>
         {children}
         <div className="control">

@@ -10,24 +10,101 @@ export type Block = { p: string } | { tex: string } | { live: string; label?: st
 export type Note = { title: string; blocks: Block[] };
 export type Quiz = { q: string; options: string[]; answer: number; why: string };
 export type Level = {
-  id: string; region: RegionId; n: number; title: string; tagline: string;
+  id: string; region: RegionId; n: number; title: string; topic: string; tagline: string;
   goal: string; realWorld: string; hint: string; notes: Note[]; quiz: Quiz;
 };
-export type RegionId = 'data' | 'regression' | 'classification';
+export type RegionId = 'basics' | 'data' | 'regression' | 'classification';
 export type Region = { id: RegionId; name: string; subtitle: string; accent: string };
 
 export const REGIONS: Region[] = [
-  { id: 'data', name: 'Data Shore', subtitle: 'What machines learn from', accent: '#FACC15' },
-  { id: 'regression', name: 'Regression Valley', subtitle: 'Predicting numbers', accent: '#22D3EE' },
-  { id: 'classification', name: 'Classification Forest', subtitle: 'Sorting things into groups', accent: '#A3E635' },
+  { id: 'basics', name: 'Basecamp', subtitle: 'ML basics: what ML is and its types', accent: '#F1F5F9' },
+  { id: 'data', name: 'Data Shore', subtitle: 'Datasets, features, train/test split', accent: '#FACC15' },
+  { id: 'regression', name: 'Regression Valley', subtitle: 'Linear regression, gradient descent, overfitting', accent: '#22D3EE' },
+  { id: 'classification', name: 'Classification Forest', subtitle: 'Classifiers, logistic regression, metrics', accent: '#A3E635' },
 ];
 
 export const LOCKED_REGIONS = ['Neural Network City', 'Vision Isle', 'Transformer Tower'];
 
 export const LEVELS: Level[] = [
+  // ---------------- BASECAMP: ML BASICS ----------------
+  {
+    id: 'basics-1', region: 'basics', n: 1, title: 'Rules or learning?', topic: 'What is machine learning?', tagline: 'Programs that learn from examples',
+    goal: 'For each everyday system, decide: did a person **write the rules**, or did the computer **learn them from examples**?',
+    realWorld: 'Knowing when ML is the right tool (and when a simple rule is better) is the first skill of any ML engineer.',
+    hint: 'If you could write the exact rule in a few lines, it is probably not ML. Faces, language and taste are too messy for hand-written rules.',
+    notes: [
+      { title: 'Two ways to make a computer smart', blocks: [
+        { p: '**Traditional programming:** a person writes the rules, the computer applies them.' },
+        { p: '**Machine learning:** we show the computer many examples with answers, and it works out the rules itself.' },
+        { tex: `\\text{Programming:}\\ \\ \\text{rules} + \\text{data} \\rightarrow \\text{answers}` },
+        { tex: `\\text{Machine learning:}\\ \\ \\text{data} + \\text{answers} \\rightarrow \\text{rules (a model)}` },
+      ] },
+      { title: 'A model is a function', blocks: [
+        { p: 'The learned "rules" are a function $f$ with adjustable numbers $\\theta$ (parameters). It takes inputs $\\mathbf{x}$ and gives a prediction $\\hat{y}$.' },
+        { tex: `\\hat{y} = f_{\\theta}(\\mathbf{x})` },
+        { p: '**Learning** means adjusting $\\theta$ until the predictions match the examples. You will do exactly this by hand in Regression Valley.' },
+      ] },
+      { title: 'When is ML the right tool?', blocks: [
+        { p: 'Use ML when the rules are too many or unknown (recognising faces, translating text), or when they keep changing (new spam tricks). Use plain rules when they are simple and fixed (unit conversion, tax slabs).' },
+        { live: 'sort', label: 'Your sorting' },
+      ] },
+    ],
+    quiz: { q: 'Which task is the best fit for machine learning?', options: ['Converting Celsius to Fahrenheit', 'Recognising which bird is in a photo', 'Adding GST to a bill', 'Sorting names alphabetically'], answer: 1, why: 'Nobody can write exact rules for every bird in every photo, but a model can learn them from labelled examples. The others have simple exact rules.' },
+  },
+  {
+    id: 'basics-2', region: 'basics', n: 2, title: 'Three ways to learn', topic: 'Types of ML: supervised, unsupervised, reinforcement', tagline: 'Learning with answers, without answers, and by trial and reward',
+    goal: 'Sort each real system into the **type of machine learning** it uses.',
+    realWorld: 'Choosing the learning type is the first design decision in every ML project.',
+    hint: 'Ask: does it learn from examples **with answers** (supervised), finds **groups or patterns with no answers** (unsupervised), or learns by **trying and getting rewards** (reinforcement)?',
+    notes: [
+      { title: 'Supervised learning', blocks: [
+        { p: 'Every example comes **with the right answer** (a label). The model learns to map inputs to answers.' },
+        { tex: `\\text{learn } f \\text{ from pairs } (\\mathbf{x}_i, y_i) \\text{ so that } f(\\mathbf{x}_i) \\approx y_i` },
+        { p: 'Examples: price prediction, spam detection, medical diagnosis. **Every island after Basecamp in this game is supervised learning.**' },
+      ] },
+      { title: 'Unsupervised learning', blocks: [
+        { p: 'Only inputs, **no answers**. The model finds structure on its own: groups (**clustering**), unusual points (**anomaly detection**) or simpler summaries (**dimensionality reduction**).' },
+        { tex: `\\text{given only } \\mathbf{x}_1, \\dots, \\mathbf{x}_n \\text{, find groups or patterns}` },
+      ] },
+      { title: 'Reinforcement learning', blocks: [
+        { p: 'An **agent** takes **actions** in an environment and gets **rewards**. It learns a strategy (policy) that collects the most reward over time.' },
+        { tex: `\\text{choose actions to maximise } \\sum_{t} r_t` },
+        { p: 'Examples: game-playing AI, robots learning to walk, and the final tuning step of chatbots (RLHF).' },
+        { live: 'sort', label: 'Your sorting' },
+      ] },
+    ],
+    quiz: { q: 'A shop groups its customers into segments without knowing any segments in advance. Which type is this?', options: ['Supervised learning', 'Unsupervised learning (clustering)', 'Reinforcement learning', 'Not machine learning'], answer: 1, why: 'There are no labels to learn from; the model discovers the groups itself. That is clustering, a kind of unsupervised learning.' },
+  },
+  {
+    id: 'basics-3', region: 'basics', n: 3, title: 'Number or category?', topic: 'Regression vs classification (binary, multi-class, multi-label)', tagline: 'The two big kinds of supervised learning',
+    goal: 'For each prediction task, decide what kind of **answer** the model must give.',
+    realWorld: 'Getting this right decides the model, the loss function and the metric you use.',
+    hint: 'A number on a scale = regression. Exactly two options = binary. One of many = multi-class. Several tags at once = multi-label.',
+    notes: [
+      { title: 'Regression: predict a number', blocks: [
+        { p: 'The answer is a **quantity** on a continuous scale: a price, a temperature, a time.' },
+        { tex: `\\hat{y} \\in \\mathbb{R}` },
+        { p: 'You will master this in **Regression Valley**.' },
+      ] },
+      { title: 'Classification: predict a category', blocks: [
+        { p: '**Binary:** exactly two classes (spam / not spam).' },
+        { tex: `\\hat{y} \\in \\{0, 1\\}` },
+        { p: '**Multi-class:** one class out of many (which digit 0 to 9).' },
+        { tex: `\\hat{y} \\in \\{1, 2, \\dots, K\\}` },
+        { p: '**Multi-label:** several labels can be true at once (a film can be comedy **and** romance). Each label is its own yes/no.' },
+        { tex: `\\hat{\\mathbf{y}} \\in \\{0, 1\\}^{K}` },
+        { p: 'You will master binary classification in **Classification Forest**.' },
+      ] },
+      { title: 'Quick test', blocks: [
+        { p: 'Can the answer be "3.7"? Regression. Is it a name or a tag? Classification. How many tags can be true at once decides binary, multi-class or multi-label.' },
+        { live: 'sort', label: 'Your sorting' },
+      ] },
+    ],
+    quiz: { q: 'Predicting how many minutes a food delivery will take is…', options: ['Binary classification', 'Multi-class classification', 'Regression', 'Unsupervised learning'], answer: 2, why: 'Minutes are a number on a continuous scale, so this is regression.' },
+  },
   // ---------------- DATA SHORE ----------------
   {
-    id: 'data-1', region: 'data', n: 1, title: 'Meet the data', tagline: 'Rows, columns and the thing we predict',
+    id: 'data-1', region: 'data', n: 1, title: 'Meet the data', topic: 'Datasets, features & labels', tagline: 'Rows, columns and the thing we predict',
     goal: 'Click each column to see it on the houses. Then pick the column a model should **predict**.',
     realWorld: 'Every ML project starts as a table like this: listings, patients, transactions.',
     hint: 'Which number would a buyer want to know before the house is sold?',
@@ -49,7 +126,7 @@ export const LEVELS: Level[] = [
     quiz: { q: 'A bank wants to predict whether a loan will be repaid. What is the label?', options: ['The customer\'s income', 'Whether the loan was repaid', 'The loan amount', 'The customer\'s age'], answer: 1, why: 'The label is the outcome you want to predict. Income, amount and age are features you know beforehand.' },
   },
   {
-    id: 'data-2', region: 'data', n: 2, title: 'Spot the pattern', tagline: 'Some features say a lot, some say nothing',
+    id: 'data-2', region: 'data', n: 2, title: 'Spot the pattern', topic: 'Correlation & feature selection', tagline: 'Some features say a lot, some say nothing',
     goal: 'Switch the horizontal axis between features. Find the one that predicts **price** best and lock it in.',
     realWorld: 'Choosing good features often matters more than choosing a fancy model.',
     hint: 'Look for the feature where the houses line up most tightly, going up or down.',
@@ -69,7 +146,7 @@ export const LEVELS: Level[] = [
     quiz: { q: 'Feature A has r = −0.92 with the label, feature B has r = 0.15. Which is more useful for prediction?', options: ['B, because it is positive', 'A, because |r| is much larger', 'Neither, negative r is useless', 'They are equally useful'], answer: 1, why: 'Strength is about how close |r| is to 1. A strong negative pattern predicts just as well as a strong positive one.' },
   },
   {
-    id: 'data-3', region: 'data', n: 3, title: 'Save some for the exam', tagline: 'Train set vs test set',
+    id: 'data-3', region: 'data', n: 3, title: 'Save some for the exam', topic: 'Train/test split & generalisation', tagline: 'Train set vs test set',
     goal: 'Use the slider to choose how many houses the model may **study**. Train it, then see how it does on houses it has **never seen**.',
     realWorld: 'A model that only looks good on data it memorised is useless in the real world.',
     hint: 'Most projects keep around 20% of the data aside. Try 70% to 85% for training.',
@@ -91,7 +168,7 @@ export const LEVELS: Level[] = [
   },
   // ---------------- REGRESSION VALLEY ----------------
   {
-    id: 'reg-1', region: 'regression', n: 1, title: 'Fit the line', tagline: 'Your first model: a straight line',
+    id: 'reg-1', region: 'regression', n: 1, title: 'Fit the line', topic: 'Linear regression & mean squared error', tagline: 'Your first model: a straight line',
     goal: 'Drag the two glowing orbs to move the line. Each square is the error for one house. **Make the squares as small as you can.**',
     realWorld: 'Linear regression still powers pricing, forecasting and A/B test analysis everywhere.',
     hint: 'Get the line through the middle of the cloud first, then tilt it.',
@@ -115,7 +192,7 @@ export const LEVELS: Level[] = [
     quiz: { q: 'Why do we square the errors instead of just adding them?', options: ['Squares are faster to compute', 'So positive and negative errors don\'t cancel, and big misses count more', 'To make the numbers smaller', 'It is just a tradition'], answer: 1, why: 'An error of +3 and −3 would cancel to 0 if we just added them. Squaring makes every error positive and punishes big misses more.' },
   },
   {
-    id: 'reg-2', region: 'regression', n: 2, title: 'Roll downhill', tagline: 'Gradient descent and the learning rate',
+    id: 'reg-2', region: 'regression', n: 2, title: 'Roll downhill', topic: 'Gradient descent & learning rate', tagline: 'Gradient descent and the learning rate',
     goal: 'Every point on this landscape is one possible line; height is its error. Pick a **learning rate** and step the ball down to the lowest point.',
     realWorld: 'Every neural network, including the ones behind chatbots, is trained by this exact idea.',
     hint: 'Too small and the ball crawls; too big and it flies off. Find the biggest α that still settles (try around 0.2).',
@@ -137,7 +214,7 @@ export const LEVELS: Level[] = [
     quiz: { q: 'Training loss gets bigger every step and shoots to infinity. What should you try first?', options: ['Increase the learning rate', 'Decrease the learning rate', 'Add more data', 'Train for longer'], answer: 1, why: 'Exploding loss is the classic sign of a learning rate that is too large: each step jumps past the valley floor and lands higher up the other side.' },
   },
   {
-    id: 'reg-3', region: 'regression', n: 3, title: 'Too wiggly?', tagline: 'Underfitting, overfitting and the sweet spot',
+    id: 'reg-3', region: 'regression', n: 3, title: 'Too wiggly?', topic: 'Polynomial regression, overfitting & underfitting', tagline: 'Underfitting, overfitting and the sweet spot',
     goal: 'Change how bendy the curve can be (its **degree**). Then reveal the test houses and pick the degree that predicts **new** data best.',
     realWorld: 'The bias–variance trade-off decides model size in every ML system, from spam filters to LLMs.',
     hint: 'The curve that hits every training dot is rarely the best one on the test dots.',
@@ -160,7 +237,7 @@ export const LEVELS: Level[] = [
   },
   // ---------------- CLASSIFICATION FOREST ----------------
   {
-    id: 'cls-1', region: 'classification', n: 1, title: 'Draw the border', tagline: 'Decision boundaries',
+    id: 'cls-1', region: 'classification', n: 1, title: 'Draw the border', topic: 'Linear classifiers & decision boundaries', tagline: 'Decision boundaries',
     goal: 'The forest has two kinds of glowshrooms: **safe** and **toxic**. Drag the orbs so the line separates them. Get at least 90% right.',
     realWorld: 'Spam vs not spam, fraud vs normal, tumour vs healthy: all start as a border between two groups.',
     hint: 'Toxic ones tend to be bigger and glow brighter. Angle the line between the two clouds.',
@@ -182,7 +259,7 @@ export const LEVELS: Level[] = [
     quiz: { q: 'What does a classifier\'s decision boundary do?', options: ['Draws the best-fit line through all points', 'Splits the feature space into regions that get different classes', 'Removes outliers', 'Measures correlation'], answer: 1, why: 'Every point on one side gets one class, every point on the other side gets the other class.' },
   },
   {
-    id: 'cls-2', region: 'classification', n: 2, title: 'How sure are we?', tagline: 'Probabilities with the sigmoid',
+    id: 'cls-2', region: 'classification', n: 2, title: 'How sure are we?', topic: 'Logistic regression & log loss', tagline: 'Probabilities with the sigmoid',
     goal: 'Mushrooms at the top are toxic, at the bottom safe. Shape the S-curve with the sliders so it gives **high probability to toxic** and **low to safe**.',
     realWorld: 'Logistic regression gives probabilities, which doctors and banks need more than plain yes/no.',
     hint: 'Move the middle of the S to where the two groups meet, then make it steeper.',
@@ -204,7 +281,7 @@ export const LEVELS: Level[] = [
     quiz: { q: 'A model says p = 0.99 for a mushroom that is actually safe. What happens to log loss?', options: ['Almost nothing', 'It becomes very large', 'It becomes zero', 'It becomes negative'], answer: 1, why: 'log(1 − 0.99) is a big negative number, so the loss is large. Confident mistakes cost the most.' },
   },
   {
-    id: 'cls-3', region: 'classification', n: 3, title: 'Pick the threshold', tagline: 'Precision, recall and the confusion matrix',
+    id: 'cls-3', region: 'classification', n: 3, title: 'Pick the threshold', topic: 'Confusion matrix, precision & recall', tagline: 'Precision, recall and the confusion matrix',
     goal: 'Eating a toxic mushroom is dangerous. Move the threshold so you **catch at least 95% of toxic ones** while flagging as few safe ones as possible.',
     realWorld: 'Medical tests and fraud systems tune this exact threshold depending on which mistake is worse.',
     hint: 'Lower the threshold until recall reaches 95%, then stop. Going lower only hurts precision.',

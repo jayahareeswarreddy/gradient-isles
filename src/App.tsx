@@ -4,6 +4,9 @@ import { WorldMap } from './world/WorldMap';
 import { Notebook } from './notes/Notebook';
 
 const LEVEL_VIEWS: Record<string, LazyExoticComponent<ComponentType>> = {
+  'basics-1': lazy(() => import('./levels/Basics').then(m => ({ default: m.Basics1 }))),
+  'basics-2': lazy(() => import('./levels/Basics').then(m => ({ default: m.Basics2 }))),
+  'basics-3': lazy(() => import('./levels/Basics').then(m => ({ default: m.Basics3 }))),
   'data-1': lazy(() => import('./levels/Data1MeetData')),
   'data-2': lazy(() => import('./levels/Data2Pattern')),
   'data-3': lazy(() => import('./levels/Data3Split')),

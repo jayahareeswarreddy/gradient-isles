@@ -31,8 +31,8 @@ export function NotePage({ level, live = {}, result, stars, paged = false }: Pro
   const head = (
     <>
       <div className="date">{region.name} · level {level.n}</div>
-      <h3>{level.title}</h3>
-      <p className="sub">{level.tagline}</p>
+      <h3>{level.topic}</h3>
+      <p className="sub">{level.title}: {level.tagline.toLowerCase()}</p>
     </>
   );
   const mine = result ? <p className="yours">My result: {result}{stars ? ` · ${'★'.repeat(stars)}` : ''}</p> : null;
@@ -52,7 +52,7 @@ export function NotePage({ level, live = {}, result, stars, paged = false }: Pro
     <Pager>
       {level.notes.map((note, i) => (
         <section key={note.title} className="page" aria-label={`Note ${i + 1} of ${level.notes.length}`}>
-          {i === 0 ? head : <div className="date">{level.title} · {i + 1}/{level.notes.length}</div>}
+          {i === 0 ? head : <div className="date">{level.topic} · {i + 1}/{level.notes.length}</div>}
           <h4><span className="n">{i + 1}.</span>{note.title}</h4>
           <Blocks blocks={note.blocks} live={live} />
           {i === level.notes.length - 1 && mine}
