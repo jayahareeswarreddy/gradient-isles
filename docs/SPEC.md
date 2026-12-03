@@ -133,10 +133,28 @@ The card-sort levels shuffle both the cards and the answer options, so there is 
 - **Classification Forest:** k-NN, decision trees and the ROC curve and AUC.
 - **A new Unsupervised island:** k-means clustering and PCA.
 
+### AI course tutor (planned)
+An "Ask the tutor" chat in the notebook and in every level. It answers any question about the course using the course's own text, and knows which level the learner is on.
+
+The site is static (GitHub Pages), so the model cannot run on the host itself. A local Ollama model on the developer's laptop is not reachable by other visitors either. Three ways to provide it:
+
+| Option | How it works | Pros | Cons |
+|---|---|---|---|
+| **Groq via a small proxy (recommended)** | A Cloudflare Worker holds the Groq API key and forwards chat requests to a fast open model (e.g. Llama 3.3 70B). The worker adds the relevant course pages as context. | Fast, good answers, free tier, works on any device, key never exposed | Needs a free Worker; rate limits; per-IP limiting is required against abuse |
+| **In-browser model (WebLLM)** | A small model (about 1–2B parameters) is downloaded once and runs on the visitor's GPU through WebGPU | Fully private, no server, no key, works offline after the download | About 1 GB first download, needs WebGPU, slow or unavailable on weak devices, weaker answers |
+| **Local Ollama (developer mode)** | When running locally, the app talks to `http://localhost:11434` (e.g. `qwen3:8b`), with `OLLAMA_ORIGINS` set to allow the page | Free and private for anyone who runs the repo locally | Only works on the machine running Ollama |
+
+Plan: ship Groq through the Worker as the default, and keep the Ollama mode as an optional setting for local development.
+
+Grounding:
+- The whole course text (curriculum notes, handbook, glossary, questions) is about 20k tokens, so each request can include the current topic's pages plus the top-matching pages from a simple keyword or embedding search.
+- The tutor is told to answer from that text, cite the page, and say when something is outside the course.
+- The learner's live values from the current level (for example their MSE) can be passed in, so answers are about *their* attempt.
+
 ### Learning features
 - A spaced-repetition review deck built from the question bank, with "due today" reminders.
 - A final exam per island, plus a shareable completion certificate as an image or PDF.
-- "Explain it back": the learner types an explanation and gets feedback. This could use an optional local or hosted LLM, and must stay free and opt-in.
+- "Explain it back": the learner types an explanation and the AI tutor (above) gives feedback. It must stay free and opt-in.
 - Hindi and other Indian-language translations of the notes.
 
 ### Platform
