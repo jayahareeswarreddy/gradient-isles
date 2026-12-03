@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { REGIONS, type Block, type Level } from '../curriculum';
 import { Rich, Tex } from '../ui/Tex';
@@ -66,6 +66,12 @@ function Pager({ children }: { children: ReactNode[] }) {
   const track = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(0);
   const n = children.length;
+  const iRef = useRef(0); iRef.current = i;
+  useEffect(() => {
+    const el = track.current; if (!el) return;
+    const ro = new ResizeObserver(() => { el.scrollLeft = iRef.current * el.clientWidth; });
+    ro.observe(el); return () => ro.disconnect();
+  }, []);
   const goTo = (k: number) => { const el = track.current; if (!el) return; const c = Math.max(0, Math.min(n - 1, k)); el.scrollTo({ left: c * el.clientWidth, behavior: 'smooth' }); };
   return (
     <div className="pager">

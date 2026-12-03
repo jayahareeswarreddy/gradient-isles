@@ -9,6 +9,7 @@ type Saved = {
   progress: Record<string, LevelProgress>;
   notesPos: { x: number; y: number } | null;
   notesOpen: boolean;
+  notesW: number | null;
   seenIntro: boolean;
 };
 type Runtime = {
@@ -24,6 +25,7 @@ type Actions = {
   setComplete: (v: boolean) => void;
   finishLevel: (id: string, stars: number, result?: string) => void;
   setNotesPos: (p: { x: number; y: number }) => void;
+  setNotesW: (w: number) => void;
   toggleNotes: () => void;
   dismissIntro: () => void;
   resetProgress: () => void;
@@ -34,7 +36,7 @@ const freshRun = { live: {}, score: 0, complete: false };
 export const useGame = create<Saved & Runtime & Actions>()(
   persist(
     (set) => ({
-      progress: {}, notesPos: null, notesOpen: true, seenIntro: false,
+      progress: {}, notesPos: null, notesOpen: true, notesW: null, seenIntro: false,
       route: { name: 'world' }, ...freshRun,
       go: (route) => set({ route, ...freshRun }),
       setLive: (patch) => set(s => ({ live: { ...s.live, ...patch } })),
@@ -45,13 +47,14 @@ export const useGame = create<Saved & Runtime & Actions>()(
         return { progress: { ...s.progress, [id]: { done: true, stars: Math.max(stars, prev?.stars ?? 0), result: result ?? prev?.result } } };
       }),
       setNotesPos: (notesPos) => set({ notesPos }),
+      setNotesW: (notesW) => set({ notesW }),
       toggleNotes: () => set(s => ({ notesOpen: !s.notesOpen })),
       dismissIntro: () => set({ seenIntro: true }),
       resetProgress: () => set({ progress: {} }),
     }),
     {
       name: 'gradient-isles',
-      partialize: (s) => ({ progress: s.progress, notesPos: s.notesPos, notesOpen: s.notesOpen, seenIntro: s.seenIntro }),
+      partialize: (s) => ({ progress: s.progress, notesPos: s.notesPos, notesOpen: s.notesOpen, notesW: s.notesW, seenIntro: s.seenIntro }),
     },
   ),
 );
