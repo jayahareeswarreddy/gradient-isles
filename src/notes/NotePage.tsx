@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { REGIONS, type Block, type Level } from '../curriculum';
+import { REGIONS, type Block, type Level, type Note } from '../curriculum';
 import { Rich, Tex } from '../ui/Tex';
 
 type Props = {
@@ -9,9 +9,10 @@ type Props = {
   result?: string;
   stars?: number;
   paged?: boolean;   // one note per page, swiped left to right
+  extra?: Note[];    // worked examples and more, shown after the level's own notes in the full notebook
 };
 
-function Blocks({ blocks, live }: { blocks: Block[]; live: Record<string, string> }) {
+export function Blocks({ blocks, live }: { blocks: Block[]; live: Record<string, string> }) {
   return (
     <>
       {blocks.map((blk, j) => {
@@ -26,7 +27,7 @@ function Blocks({ blocks, live }: { blocks: Block[]; live: Record<string, string
 }
 
 /** One level's notes on ruled paper. Paged (left to right) in the floating notebook; one long sheet in the full notebook and PDF. */
-export function NotePage({ level, live = {}, result, stars, paged = false }: Props) {
+export function NotePage({ level, live = {}, result, stars, paged = false, extra = [] }: Props) {
   const region = REGIONS.find(r => r.id === level.region)!;
   const head = (
     <>
@@ -39,12 +40,12 @@ export function NotePage({ level, live = {}, result, stars, paged = false }: Pro
 
   if (!paged) {
     return (
-      <section className="page">
-        {head}
-        {level.notes.map((note, i) => (
-          <div key={note.title}><h4><span className="n">{i + 1}.</span>{note.title}</h4><Blocks blocks={note.blocks} live={live} /></div>
+      <section className="page pdf-section">
+        <div className="pdf-block">{head}</div>
+        {[...level.notes, ...extra].map((note, i) => (
+          <div key={note.title} className="pdf-block"><h4><span className="n">{i + 1}.</span>{note.title}</h4><Blocks blocks={note.blocks} live={live} /></div>
         ))}
-        {mine}
+        {mine && <div className="pdf-block">{mine}</div>}
       </section>
     );
   }
