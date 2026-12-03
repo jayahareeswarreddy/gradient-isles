@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Html } from '@react-three/drei';
 import { C, levelById } from '../curriculum';
 import { useGame } from '../store';
@@ -10,8 +10,12 @@ export type Bucket = { id: string; label: string; short: string; color: string }
 export type Card = { text: string; answer: string; why: string };
 type Placed = { card: number; bucket: string; firstTry: boolean };
 
+function shuffle<T>(a: T[]) { const b = [...a]; for (let k = b.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [b[k], b[j]] = [b[j], b[k]]; } return b; }
+
 /** Sort real-world examples into buckets. Each bucket is a glowing pedestal in the 3D world. */
-export function CardSort({ levelId, buckets, cards }: { levelId: string; buckets: Bucket[]; cards: Card[] }) {
+export function CardSort({ levelId, buckets, cards: deck }: { levelId: string; buckets: Bucket[]; cards: Card[] }) {
+  // random card order each play, so answers never follow a pattern
+  const [cards] = useState(() => shuffle(deck));
   const level = levelById(levelId);
   const { setLive, setScore, setComplete } = useGame();
   const [placed, setPlaced] = useState<Placed[]>([]);
@@ -22,6 +26,7 @@ export function CardSort({ levelId, buckets, cards }: { levelId: string; buckets
   const card = cards[i];
   const done = i >= cards.length;
   const firstTry = placed.filter(p => p.firstTry).length;
+  const options = useMemo(() => shuffle(buckets), [i, buckets]);   // answer buttons in a new order for every card
 
   useEffect(() => {
     setScore(cards.length ? firstTry / cards.length : 0);
@@ -72,7 +77,7 @@ export function CardSort({ levelId, buckets, cards }: { levelId: string; buckets
           <div className="count">Card {i + 1} of {cards.length} · where does it go?</div>
           <div className="q" id="qcard-q">{card.text}</div>
           <div className="opts">
-            {buckets.map(b => (
+            {options.map(b => (
               <button key={b.id} className={missed === b.id ? 'wrong' : ''} onClick={() => choose(b.id)}>
                 <i style={{ background: b.color }} aria-hidden />{b.label}
               </button>
