@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Check, Lightbulb, Map as MapIcon, Maximize2, Minimize2, Trophy } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Lightbulb, Map as MapIcon, Maximize2, Minimize2, SkipForward, Trophy } from 'lucide-react';
 import { REGIONS, nextLevel, type Level } from '../curriculum';
 import { FloatingNotebook } from '../notes/FloatingNotebook';
 import { useGame } from '../store';
@@ -23,7 +23,9 @@ type Props = {
 };
 
 export function LevelShell({ level, scene, children, status, result, meterLabel = 'How well are you doing?', focusable = true, starScore, center }: Props) {
-  const { score, complete, go, finishLevel } = useGame();
+  const { score, complete, go, finishLevel, skipLevel } = useGame();
+  const [askSkip, setAskSkip] = useState(false);
+  const skip = () => { skipLevel(level.id); const n = nextLevel(level.id); go(n ? { name: 'level', id: n.id } : { name: 'world', focus: level.region }); };
   const [focus, setFocus] = useState(false);
   const [hint, setHint] = useState(false);
   const [quiz, setQuiz] = useState(false);
@@ -57,7 +59,14 @@ export function LevelShell({ level, scene, children, status, result, meterLabel 
           <div className="row">
             {focusable && <button className="btn sm" onClick={() => setFocus(f => !f)} aria-pressed={focus}>{focus ? <Minimize2 size={16} /> : <Maximize2 size={16} />}{focus ? '3D view' : 'Focus'}</button>}
             <button className="btn sm" onClick={() => setHint(h => !h)} aria-expanded={hint}><Lightbulb size={16} />Hint</button>
+            <button className="btn sm" onClick={() => setAskSkip(true)} aria-expanded={askSkip}><SkipForward size={16} />Skip</button>
           </div>
+          {askSkip && (
+            <div className="skip-ask" role="alert">
+              <p>Already know <b>{level.topic}</b>? Skipping unlocks the next level. You can come back for stars any time, and its notes stay in your notebook.</p>
+              <div className="row"><button className="btn sm" onClick={() => setAskSkip(false)}>Keep playing</button><button className="btn sm primary" onClick={skip}><SkipForward size={16} />Skip level</button></div>
+            </div>
+          )}
         </div>
         {hint && <div className="hint">{level.hint}</div>}
         <div className="realworld"><b>Real world:</b> {level.realWorld}</div>

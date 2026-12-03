@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware';
 import { LEVELS, REGIONS } from './curriculum';
 
 export type Route = { name: 'world'; focus?: string } | { name: 'level'; id: string } | { name: 'notebook' };
-type LevelProgress = { stars: number; done: boolean; result?: string };
+type LevelProgress = { stars: number; done: boolean; result?: string; skipped?: boolean };
 
 type Saved = {
   progress: Record<string, LevelProgress>;
@@ -27,6 +27,7 @@ type Actions = {
   setScore: (s: number) => void;
   setComplete: (v: boolean) => void;
   finishLevel: (id: string, stars: number, result?: string) => void;
+  skipLevel: (id: string) => void;
   setNotesPos: (p: { x: number; y: number }) => void;
   setNotesW: (w: number) => void;
   toggleNotes: () => void;
@@ -65,6 +66,8 @@ export const useGame = create<Saved & Runtime & Actions>()(
         const prev = s.progress[id];
         return { progress: { ...s.progress, [id]: { done: true, stars: Math.max(stars, prev?.stars ?? 0), result: result ?? prev?.result } } };
       }),
+      // already-known topic: unlock what comes next without stars; playing it later replaces this
+      skipLevel: (id) => set(s => (s.progress[id]?.done ? s : { progress: { ...s.progress, [id]: { done: true, stars: 0, skipped: true } } })),
       setNotesPos: (notesPos) => set({ notesPos }),
       setNotesW: (notesW) => set({ notesW }),
       toggleNotes: () => set(s => ({ notesOpen: !s.notesOpen })),

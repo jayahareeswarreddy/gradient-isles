@@ -242,9 +242,9 @@ export function WorldMap() {
             const ok = isAvailable(progress, l.id); const p = progress[l.id];
             return (
               <button key={l.id} className="level-row" disabled={!ok} onClick={() => go({ name: 'level', id: l.id })}>
-                <span className={`num${p?.done ? ' done' : ''}`}>{ok ? l.n : <Lock size={15} />}</span>
+                <span className={`num${p?.done ? (p.skipped ? ' skip' : ' done') : ''}`}>{ok ? l.n : <Lock size={15} />}</span>
                 <span className="t"><b>{l.title}</b><span className="tp">{l.topic}</span><small>{l.tagline}</small></span>
-                {p?.done ? <Stars n={p.stars} /> : ok ? <Play size={18} color="#22D3EE" /> : null}
+                {p?.skipped ? <span className="skipped">Skipped</span> : p?.done ? <Stars n={p.stars} /> : ok ? <Play size={18} color="#22D3EE" /> : null}
               </button>
             );
           })}
