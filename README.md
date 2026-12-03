@@ -1,10 +1,10 @@
 # Gradient Isles
 
+### ▶ [Play it live: jayahareeswarreddy.github.io/gradient-isles](https://jayahareeswarreddy.github.io/gradient-isles/)
+
 **Learn machine learning by playing.** Gradient Isles is a 3D browser game in which you fly between floating islands. Each island teaches one part of machine learning through levels you play with your hands, not slides. You drag a regression line until the error squares shrink, roll a ball down a loss landscape to feel what a learning rate does, and move a decision threshold while a confusion matrix updates live.
 
 Everything you learn lands in a paper-style notebook with live formulas. You can download it as a PDF and keep it as a full course handbook for exams and interviews.
-
-**▶ Play it now: https://jayahareeswarreddy.github.io/gradient-isles/**
 
 > No login, no server: it runs entirely in the browser.
 
@@ -54,6 +54,10 @@ npm run build      # type-check and production build into dist/
 npm run preview    # serve the production build
 npm run typecheck
 ```
+
+## Deployment
+
+The live game is at **https://jayahareeswarreddy.github.io/gradient-isles/**, hosted on GitHub Pages. Every push to `main` builds the site and deploys it automatically through [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 
 ## Where progress is stored
 
