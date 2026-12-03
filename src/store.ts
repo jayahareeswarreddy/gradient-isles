@@ -14,14 +14,12 @@ type Saved = {
 type Runtime = {
   route: Route;
   live: Record<string, string>;      // tex strings for live note slots
-  unlocked: string[];                // note unlock keys reached in this level run
   score: number;                     // 0..1 for the current level
   complete: boolean;                 // goal reached in this run
 };
 type Actions = {
   go: (r: Route) => void;
   setLive: (patch: Record<string, string>) => void;
-  unlock: (key: string) => void;
   setScore: (s: number) => void;
   setComplete: (v: boolean) => void;
   finishLevel: (id: string, stars: number, result?: string) => void;
@@ -31,7 +29,7 @@ type Actions = {
   resetProgress: () => void;
 };
 
-const freshRun = { live: {}, unlocked: [], score: 0, complete: false };
+const freshRun = { live: {}, score: 0, complete: false };
 
 export const useGame = create<Saved & Runtime & Actions>()(
   persist(
@@ -40,7 +38,6 @@ export const useGame = create<Saved & Runtime & Actions>()(
       route: { name: 'world' }, ...freshRun,
       go: (route) => set({ route, ...freshRun }),
       setLive: (patch) => set(s => ({ live: { ...s.live, ...patch } })),
-      unlock: (key) => set(s => (s.unlocked.includes(key) ? s : { unlocked: [...s.unlocked, key] })),
       setScore: (score) => set({ score }),
       setComplete: (complete) => set({ complete }),
       finishLevel: (id, stars, result) => set(s => {

@@ -7,7 +7,7 @@ const m = `\\textcolor{${C.model}}{m}`;
 const b = `\\textcolor{${C.param}}{b}`;
 
 export type Block = { p: string } | { tex: string } | { live: string; label?: string };
-export type Note = { title: string; blocks: Block[]; unlock?: string };
+export type Note = { title: string; blocks: Block[] };
 export type Quiz = { q: string; options: string[]; answer: number; why: string };
 export type Level = {
   id: string; region: RegionId; n: number; title: string; tagline: string;
@@ -41,10 +41,10 @@ export const LEVELS: Level[] = [
         { p: '**Features** $\\mathbf{x}$ are the inputs we already know (size, rooms, age).' },
         { p: 'The **label** $y$ is the answer we want the model to predict.' },
         { tex: `\\mathbf{x}_i = (\\text{size}_i,\\ \\text{rooms}_i,\\ \\text{age}_i) \\quad\\longrightarrow\\quad y_i = \\text{price}_i` },
-      ], unlock: 'label' },
+      ] },
       { title: 'Supervised learning', blocks: [
         { p: 'When every example comes **with** its label, the model can learn by comparing its guesses to the real answers. That is supervised learning, and it is what the next islands are about.' },
-      ], unlock: 'label' },
+      ] },
     ],
     quiz: { q: 'A bank wants to predict whether a loan will be repaid. What is the label?', options: ['The customer\'s income', 'Whether the loan was repaid', 'The loan amount', 'The customer\'s age'], answer: 1, why: 'The label is the outcome you want to predict. Income, amount and age are features you know beforehand.' },
   },
@@ -64,7 +64,7 @@ export const LEVELS: Level[] = [
       ] },
       { title: 'Careful', blocks: [
         { p: 'Correlation is not causation. Ice-cream sales and sunburns rise together, but one does not cause the other: summer causes both.' },
-      ], unlock: 'picked' },
+      ] },
     ],
     quiz: { q: 'Feature A has r = −0.92 with the label, feature B has r = 0.15. Which is more useful for prediction?', options: ['B, because it is positive', 'A, because |r| is much larger', 'Neither, negative r is useless', 'They are equally useful'], answer: 1, why: 'Strength is about how close |r| is to 1. A strong negative pattern predicts just as well as a strong positive one.' },
   },
@@ -85,7 +85,7 @@ export const LEVELS: Level[] = [
         { p: 'Test error estimates how the model will do on **new** data. Train error is usually lower; a big gap is a warning sign.' },
         { tex: `\\text{MSE}_{\\text{test}} = \\frac{1}{n_{\\text{test}}} \\sum_{i \\in \\text{test}} \\textcolor{${C.err}}{(y_i - \\hat{y}_i)^2}` },
         { live: 'errors', label: 'Your model' },
-      ], unlock: 'trained' },
+      ] },
     ],
     quiz: { q: 'Your model has train error 0.2 and test error 9.5. What most likely happened?', options: ['The test set is broken', 'The model memorised the training data', 'The model is perfect', 'You need less training data'], answer: 1, why: 'A large gap between train and test error usually means the model learned noise in the training data (overfitting). You will see this again in Regression Valley.' },
   },
@@ -110,7 +110,7 @@ export const LEVELS: Level[] = [
       { title: 'How the computer does it', blocks: [
         { p: 'Start anywhere, check which way makes the error smaller, take a small step that way, repeat. This is **gradient descent**, and the next level is all about it.' },
         { tex: `${m} \\leftarrow ${m} - \\alpha \\frac{\\partial\\,\\text{MSE}}{\\partial ${m}}, \\qquad ${b} \\leftarrow ${b} - \\alpha \\frac{\\partial\\,\\text{MSE}}{\\partial ${b}}` },
-      ], unlock: 'auto' },
+      ] },
     ],
     quiz: { q: 'Why do we square the errors instead of just adding them?', options: ['Squares are faster to compute', 'So positive and negative errors don\'t cancel, and big misses count more', 'To make the numbers smaller', 'It is just a tradition'], answer: 1, why: 'An error of +3 and −3 would cancel to 0 if we just added them. Squaring makes every error positive and punishes big misses more.' },
   },
@@ -118,7 +118,7 @@ export const LEVELS: Level[] = [
     id: 'reg-2', region: 'regression', n: 2, title: 'Roll downhill', tagline: 'Gradient descent and the learning rate',
     goal: 'Every point on this landscape is one possible line; height is its error. Pick a **learning rate** and step the ball down to the lowest point.',
     realWorld: 'Every neural network, including the ones behind chatbots, is trained by this exact idea.',
-    hint: 'Too big and the ball flies off the valley. Too small and it crawls. Try values around 0.05 to 0.12.',
+    hint: 'Too small and the ball crawls; too big and it flies off. Find the biggest α that still settles (try around 0.2).',
     notes: [
       { title: 'The loss landscape', blocks: [
         { p: `Each spot is a pair $(${m}, ${b})$, a different line. The height is its MSE. Training = finding the lowest point.` },
@@ -132,7 +132,7 @@ export const LEVELS: Level[] = [
         { tex: `\\theta_{t+1} = \\theta_t - \\alpha\\,\\nabla \\text{MSE}(\\theta_t)` },
         { p: 'Small $\\alpha$: slow but safe. Large $\\alpha$: fast, until it overshoots and **diverges**. Picking it well is one of the most important choices when training any model.' },
         { live: 'lr', label: 'Your run' },
-      ], unlock: 'stepped' },
+      ] },
     ],
     quiz: { q: 'Training loss gets bigger every step and shoots to infinity. What should you try first?', options: ['Increase the learning rate', 'Decrease the learning rate', 'Add more data', 'Train for longer'], answer: 1, why: 'Exploding loss is the classic sign of a learning rate that is too large: each step jumps past the valley floor and lands higher up the other side.' },
   },
@@ -154,7 +154,7 @@ export const LEVELS: Level[] = [
       ] },
       { title: 'The sweet spot', blocks: [
         { p: 'We pick the model with the lowest error on data it has not seen. In practice we use a separate **validation set** for this, and keep the test set for the very end.' },
-      ], unlock: 'revealed' },
+      ] },
     ],
     quiz: { q: 'Degree 9 gives train error 0.01 and test error 14. Degree 3 gives 0.8 and 1.1. Which would you ship?', options: ['Degree 9, its train error is tiny', 'Degree 3, it does better on new data', 'Neither', 'Whichever trains faster'], answer: 1, why: 'Only performance on unseen data matters in the real world. Degree 9 memorised the training points.' },
   },

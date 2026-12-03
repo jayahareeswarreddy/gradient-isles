@@ -13,7 +13,7 @@ const DATA = houses(20, 9).map(h => ({ x: h.size, y: h.price }));
 const MAP = boardMap([0.4, 3.0], [0, 9]);
 
 export default function Data3Split() {
-  const { setLive, setScore, setComplete, unlock } = useGame();
+  const { setLive, setScore, setComplete } = useGame();
   const [pct, setPct] = useState(50);
   const [model, setModel] = useState<{ m: number; b: number; pct: number } | null>(null);
   const k = Math.round((DATA.length * pct) / 100);
@@ -33,7 +33,7 @@ export default function Data3Split() {
   }, [errs, setLive]);
 
   const trainIt = () => {
-    const fit = fitLine(train); setModel({ ...fit, pct }); unlock('trained');
+    const fit = fitLine(train); setModel({ ...fit, pct });
     setScore(quality); if (quality === 1) setComplete(true);
   };
   const stale = model && model.pct !== pct;

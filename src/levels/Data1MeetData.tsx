@@ -17,7 +17,7 @@ const COLS: { key: Col; name: string; unit: string }[] = [
 const max = (k: Col) => Math.max(...DATA.map(d => d[k]));
 
 export default function Data1MeetData() {
-  const { setLive, setScore, setComplete, unlock } = useGame();
+  const { setLive, setScore, setComplete } = useGame();
   const [view, setView] = useState<Col>('size');
   const [seen, setSeen] = useState<Set<Col>>(new Set(['size']));
   const [label, setLabel] = useState<Col | null>(null);
@@ -31,7 +31,7 @@ export default function Data1MeetData() {
 
   const show = (k: Col) => { setView(k); setSeen(s => new Set(s).add(k)); };
   const choose = (k: Col) => {
-    if (k === 'price') { setLabel(k); setWrong(null); unlock('label'); setComplete(true); }
+    if (k === 'price') { setLabel(k); setWrong(null); setComplete(true); }
     else setWrong(k);
   };
   const colName = COLS.find(c => c.key === view)!;

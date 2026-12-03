@@ -160,9 +160,18 @@ input[type='range'] { width: 100%; accent-color: var(--model); height: 28px; cur
 .page .live { margin: 4px 0; padding: 2px 10px; border: 1.5px dashed #9cb6d3; border-radius: 8px; background: rgba(255, 255, 255, 0.55); }
 .page .live .lbl { font: 400 14px/24px var(--font-hand); color: #2563eb; }
 .page .live .katex-display { margin: 2px 0; }
-.page .lockednote { font: 400 15px/28px var(--font-hand); color: #a79d88; }
 .page .yours { margin-top: 10px; font: 400 15px/28px var(--font-hand); color: #15803d; }
 .page + .page { border-top: 2px dashed #e0d6bf; }
+.pager { display: flex; flex-direction: column; }
+.pages-track { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.pages-track::-webkit-scrollbar { display: none; }
+.pages-track > .page { flex: 0 0 100%; scroll-snap-align: start; min-height: 340px; }
+.pager-nav { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px; border-top: 1px solid #e6dcc6; }
+.pager-nav .nb-btn { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: #5b5240; cursor: pointer; }
+.pager-nav .nb-btn:disabled { opacity: 0.3; cursor: default; }
+.pager-nav .dots { display: flex; gap: 8px; }
+.pager-nav .dots button { width: 9px; height: 9px; padding: 0; border-radius: 50%; border: 0; background: #d9cfb8; cursor: pointer; }
+.pager-nav .dots button.on { background: #1e3a5f; width: 22px; border-radius: 99px; }
 .nb-foot { padding: 8px 12px; border-top: 2px solid #e6dcc6; display: flex; gap: 8px; }
 .nb-foot .btn { color: #1e3a5f; border-color: #d9cfb8; background: #fffdf7; min-height: 40px; font-size: 13.5px; }
 .nb-foot .btn:hover { background: #f5efe1; }

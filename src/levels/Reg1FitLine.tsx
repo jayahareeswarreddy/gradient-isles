@@ -15,7 +15,7 @@ const MAP = boardMap([0.4, 3.0], [0, 9]);
 const START = { m: -0.6, b: 6.5 };
 
 export default function Reg1FitLine() {
-  const { setLive, setScore, setComplete, unlock, complete } = useGame();
+  const { setLive, setScore, setComplete, complete } = useGame();
   const [line, setLine] = useState(START);
   const [manualBest, setManualBest] = useState(0);
   const [auto, setAuto] = useState(0);
@@ -43,8 +43,7 @@ export default function Reg1FitLine() {
     setLine({ m, b: ya - m * xa });
   };
 
-  const runAuto = () => {
-    unlock('auto'); setAuto(1);
+  const runAuto = () => { setAuto(1);
     let { m, b } = line, step = 0;
     const tick = () => {
       for (let k = 0; k < 3; k++) {

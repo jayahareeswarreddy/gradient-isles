@@ -9,7 +9,7 @@ const W = 380;
 
 /** Paper notebook that floats over the level. Drag it by its top edge; position is remembered. */
 export function FloatingNotebook({ level }: { level: Level }) {
-  const { live, unlocked, notesPos, setNotesPos, notesOpen, toggleNotes, go, progress } = useGame();
+  const { live, notesPos, setNotesPos, notesOpen, toggleNotes, go, progress } = useGame();
   const [pos, setPos] = useState(() => notesPos ?? { x: window.innerWidth - W - 16, y: 84 });
   const [busy, setBusy] = useState(false);
   const drag = useRef<{ dx: number; dy: number } | null>(null);
@@ -41,7 +41,7 @@ export function FloatingNotebook({ level }: { level: Level }) {
   const download = async () => {
     setBusy(true);
     try {
-      await downloadPdf(<NotePage level={level} live={live} unlocked={unlocked} result={progress[level.id]?.result} stars={progress[level.id]?.stars} />, `notes-${level.id}-${level.title.toLowerCase().replace(/\s+/g, '-')}.pdf`);
+      await downloadPdf(<NotePage level={level} live={live} result={progress[level.id]?.result} stars={progress[level.id]?.stars} />, `notes-${level.id}-${level.title.toLowerCase().replace(/\s+/g, '-')}.pdf`);
     } finally { setBusy(false); }
   };
 
@@ -59,7 +59,7 @@ export function FloatingNotebook({ level }: { level: Level }) {
       </div>
       {notesOpen && (
         <>
-          <div className="nb-body"><NotePage level={level} live={live} unlocked={unlocked} /></div>
+          <div className="nb-body"><NotePage level={level} live={live} paged /></div>
           <div className="nb-foot">
             <button className="btn primary sm" onClick={download} disabled={busy}><Download size={16} />{busy ? 'Preparing PDF…' : 'Download notes'}</button>
             <button className="btn sm" onClick={() => go({ name: 'notebook' })}><NotebookPen size={16} />All notes</button>

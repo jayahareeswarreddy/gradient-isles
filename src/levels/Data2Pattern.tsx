@@ -17,7 +17,7 @@ const BEST: F = FEATS.reduce((a, f) => (Math.abs(R[f.key]) > Math.abs(R[a]) ? f.
 const ymax = Math.max(...DATA.map(d => d.price)) * 1.1;
 
 export default function Data2Pattern() {
-  const { setLive, setScore, setComplete, unlock } = useGame();
+  const { setLive, setScore, setComplete } = useGame();
   const [feat, setFeat] = useState<F>('age');
   const [seen, setSeen] = useState<Set<F>>(new Set(['age']));
   const [picked, setPicked] = useState<F | null>(null);
@@ -31,15 +31,15 @@ export default function Data2Pattern() {
 
   const show = (f: F) => { setFeat(f); setSeen(s => new Set(s).add(f)); };
   const lock = () => {
-    if (feat === BEST) { setPicked(feat); setMiss(null); unlock('picked'); setComplete(true); } else setMiss(feat);
+    if (feat === BEST) { setPicked(feat); setMiss(null); setComplete(true); } else setMiss(feat);
   };
   const [xa, xb] = map.xd;
-  const status = picked ? { text: `Yes: size has r = ${fmt(R.size)}, the tightest pattern. That is why the next island predicts price from size.`, tone: 'good' as const }
+  const status = picked ? { text: `Yes: ${FEATS.find(f => f.key === BEST)!.name.toLowerCase()} has r = ${fmt(R[BEST])}, the tightest pattern. That is why the next island predicts price from size.`, tone: 'good' as const }
     : miss ? { text: `${FEATS.find(f => f.key === miss)!.name} has r = ${fmt(R[miss])}. Another feature lines up more tightly.`, tone: 'bad' as const }
       : { text: 'Each house is a dot. Switch the feature and watch how tightly they line up.' };
 
   return (
-    <LevelShell level={level} status={status} result={`size predicts price best (r = ${fmt(R.size)})`}
+    <LevelShell level={level} status={status} result={`${BEST} predicts price best (r = ${fmt(R[BEST])})`}
       scene={focus => (
         <Stage theme="shore" focus={focus}>
           <Board xLabel={`${FEATS.find(f => f.key === feat)!.name} (${FEATS.find(f => f.key === feat)!.unit})`} yLabel="Price (₹10 lakh)" />
