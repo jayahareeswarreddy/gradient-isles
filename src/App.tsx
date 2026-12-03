@@ -1,4 +1,4 @@
-import { Suspense, lazy, type ComponentType, type LazyExoticComponent } from 'react';
+import { Suspense, lazy, useEffect, type ComponentType, type LazyExoticComponent } from 'react';
 import { useGame } from './store';
 import { WorldMap } from './world/WorldMap';
 import { Notebook } from './notes/Notebook';
@@ -24,10 +24,12 @@ function Loading() {
 
 export default function App() {
   const route = useGame(s => s.route);
+  const syncFromHash = useGame(s => s.syncFromHash);
+  useEffect(() => { window.addEventListener('hashchange', syncFromHash); return () => window.removeEventListener('hashchange', syncFromHash); }, [syncFromHash]);
   if (route.name === 'notebook') return <Notebook />;
   if (route.name === 'level') {
     const View = LEVEL_VIEWS[route.id];
     return <Suspense fallback={<Loading />}><View key={route.id} /></Suspense>;
   }
-  return <WorldMap />;
+  return <WorldMap key={route.name === 'world' ? route.focus ?? '' : ''} />;
 }

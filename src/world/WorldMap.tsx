@@ -188,16 +188,18 @@ export function WorldMap() {
   const [b0, b1, b2] = [bridgeA(PLANETS[0], PLANETS[1]), bridgeA(PLANETS[1], PLANETS[2]), bridgeA(PLANETS[2], PLANETS[3])];
 
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setSel(null); };
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
   }, []);
 
-  const pick = (r: RegionId) => { setSel(r); dismissIntro(); };
+  // keep the open island in the URL (without reloading the scene) so a refresh comes back to it
+  const pick = (r: RegionId) => { setSel(r); dismissIntro(); history.replaceState(null, '', `#/island/${r}`); };
+  const close = () => { setSel(null); history.replaceState(null, '', '#/'); };
 
   return (
     <>
       <div style={{ position: 'fixed', inset: 0 }}>
-        <Canvas shadows dpr={[1, 1.5]} camera={{ position: OVERVIEW.p.toArray(), fov: 45, near: 0.1, far: 600 }} onPointerMissed={() => setSel(null)}
+        <Canvas shadows dpr={[1, 1.5]} camera={{ position: OVERVIEW.p.toArray(), fov: 45, near: 0.1, far: 600 }} onPointerMissed={close}
           onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; }} aria-label="World map">
           <World />
           {PLANETS.map(p => <Planet key={p.id} def={p} available={avail(p.id)} selected={sel === p.id} done={doneIn(p.id)} onSelect={() => pick(p.id)} />)}
@@ -234,7 +236,7 @@ export function WorldMap() {
               <h2>{region.name}</h2>
               <div className="muted">{region.subtitle}</div>
             </div>
-            <button className="btn icon-btn sm" onClick={() => setSel(null)} aria-label="Close"><X size={18} /></button>
+            <button className="btn icon-btn sm" onClick={close} aria-label="Close"><X size={18} /></button>
           </div>
           {levelsOf(region.id).map(l => {
             const ok = isAvailable(progress, l.id); const p = progress[l.id];

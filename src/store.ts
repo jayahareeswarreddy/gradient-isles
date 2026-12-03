@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { LEVELS } from './curriculum';
+import { LEVELS, REGIONS } from './curriculum';
 
 export type Route = { name: 'world'; focus?: string } | { name: 'level'; id: string } | { name: 'notebook' };
 type LevelProgress = { stars: number; done: boolean; result?: string };
@@ -20,6 +20,7 @@ type Runtime = {
 };
 type Actions = {
   go: (r: Route) => void;
+  syncFromHash: () => void;
   setLive: (patch: Record<string, string>) => void;
   setScore: (s: number) => void;
   setComplete: (v: boolean) => void;
@@ -33,12 +34,27 @@ type Actions = {
 
 const freshRun = { live: {}, score: 0, complete: false };
 
+/** The current page lives in the URL hash so a refresh (or the Back button) keeps the learner where they were. */
+export function routeToHash(r: Route) {
+  if (r.name === 'level') return `#/level/${r.id}`;
+  if (r.name === 'notebook') return '#/notebook';
+  return r.focus ? `#/island/${r.focus}` : '#/';
+}
+export function hashToRoute(h: string): Route {
+  const [, kind, id] = h.replace(/^#/, '').split('/');
+  if (kind === 'level' && LEVELS.some(l => l.id === id)) return { name: 'level', id };
+  if (kind === 'notebook') return { name: 'notebook' };
+  if (kind === 'island' && REGIONS.some(r => r.id === id)) return { name: 'world', focus: id };
+  return { name: 'world' };
+}
+
 export const useGame = create<Saved & Runtime & Actions>()(
   persist(
     (set) => ({
       progress: {}, notesPos: null, notesOpen: true, notesW: null, seenIntro: false,
-      route: { name: 'world' }, ...freshRun,
-      go: (route) => set({ route, ...freshRun }),
+      route: hashToRoute(window.location.hash), ...freshRun,
+      go: (route) => { set({ route, ...freshRun }); const h = routeToHash(route); if (window.location.hash !== h) window.location.hash = h; },
+      syncFromHash: () => set(s => { const r = hashToRoute(window.location.hash); return routeToHash(r) === routeToHash(s.route) ? s : { route: r, ...freshRun }; }),
       setLive: (patch) => set(s => ({ live: { ...s.live, ...patch } })),
       setScore: (score) => set({ score }),
       setComplete: (complete) => set({ complete }),

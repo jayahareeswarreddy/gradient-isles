@@ -57,7 +57,7 @@ export function CardSort({ levelId, buckets, cards }: { levelId: string; buckets
                 {Array.from({ length: n }, (_, j) => (
                   <mesh key={j} position={[0, 1.12 + j * 0.13, 0]} rotation={[0, j * 0.4, 0]}><boxGeometry args={[0.9, 0.08, 0.6]} /><Glow color={b.color} intensity={0.9} /></mesh>
                 ))}
-                <Html position={[0, -0.25, 1.05]} center zIndexRange={[5, 0]}>
+                <Html position={[0, 1.75 + n * 0.13, 0]} center zIndexRange={[5, 0]}>
                   <div style={{ font: '600 13px Outfit, sans-serif', color: '#F1F5F9', background: 'rgba(8,15,30,.8)', border: `1px solid ${b.color}`, padding: '4px 10px', borderRadius: 8, whiteSpace: 'nowrap', textAlign: 'center' }}>
                     {b.label}<div style={{ font: '500 11px Work Sans, sans-serif', color: '#94A3B8' }}>{n} card{n === 1 ? '' : 's'}</div>
                   </div>
@@ -65,26 +65,24 @@ export function CardSort({ levelId, buckets, cards }: { levelId: string; buckets
               </group>
             );
           })}
-          {!done && (
-            <Html position={[0, 5.4, 0]} center zIndexRange={[6, 0]}>
-              <div key={i} style={{ width: 340, padding: '18px 20px', borderRadius: 16, background: '#F8FAFC', color: '#0F172A', boxShadow: '0 20px 50px rgba(0,0,0,.45)', font: '600 18px/1.4 Outfit, sans-serif', textAlign: 'center', animation: 'pop .35s cubic-bezier(.22,1,.36,1)' }}>
-                <div style={{ font: '600 11px Outfit, sans-serif', letterSpacing: '.12em', color: '#64748B', marginBottom: 6 }}>CARD {i + 1} / {cards.length}</div>
-                {card.text}
-              </div>
-            </Html>
-          )}
         </Stage>
-      )}>
-      <div className="control">
-        <label><span>Where does this card go?</span></label>
-        <div className="seg" style={{ flexDirection: buckets.length > 3 ? 'row' : 'column' }}>
-          {buckets.map(b => (
-            <button key={b.id} onClick={() => choose(b.id)} disabled={done}
-              style={{ flex: buckets.length > 3 ? '1 1 45%' : undefined, borderColor: missed === b.id ? 'var(--err)' : undefined }}>{b.label}</button>
-          ))}
+      )}
+      center={done ? undefined : (
+        <div className="qcard" key={i} role="group" aria-labelledby="qcard-q">
+          <div className="count">Card {i + 1} of {cards.length} · where does it go?</div>
+          <div className="q" id="qcard-q">{card.text}</div>
+          <div className="opts">
+            {buckets.map(b => (
+              <button key={b.id} className={missed === b.id ? 'wrong' : ''} onClick={() => choose(b.id)}>
+                <i style={{ background: b.color }} aria-hidden />{b.label}
+              </button>
+            ))}
+          </div>
+          {missed && <div className="fb bad" aria-live="polite">Not {buckets.find(b => b.id === missed)!.short}. {level.hint.split('.')[0]}.</div>}
+          {!missed && last && <div className="fb good" aria-live="polite">Previous card: {cards[last.card].why}</div>}
         </div>
-      </div>
-      {!done && <p className="muted" style={{ fontSize: 13, margin: '10px 0 0' }}>“{card.text}”</p>}
+      )}>
+      <p className="muted" style={{ fontSize: 13, margin: 0 }}>{done ? 'All cards sorted. Finish the level below.' : `Sorted ${i} of ${cards.length}. Answer in the card in the middle, or click a pedestal.`}</p>
     </LevelShell>
   );
 }

@@ -18,10 +18,11 @@ type Props = {
   result?: string;               // written into the notebook on finish
   meterLabel?: string;
   focusable?: boolean;
+  center?: ReactNode;            // interactive card shown in the middle of the screen
   starScore?: number;            // stars come from the learner's own best, not from auto-solve
 };
 
-export function LevelShell({ level, scene, children, status, result, meterLabel = 'How well are you doing?', focusable = true, starScore }: Props) {
+export function LevelShell({ level, scene, children, status, result, meterLabel = 'How well are you doing?', focusable = true, starScore, center }: Props) {
   const { score, complete, go, finishLevel } = useGame();
   const [focus, setFocus] = useState(false);
   const [hint, setHint] = useState(false);
@@ -61,6 +62,8 @@ export function LevelShell({ level, scene, children, status, result, meterLabel 
         {hint && <div className="hint">{level.hint}</div>}
         <div className="realworld"><b>Real world:</b> {level.realWorld}</div>
       </aside>
+
+      {center && <div className="center-stage">{center}</div>}
 
       <FloatingNotebook level={level} />
 
