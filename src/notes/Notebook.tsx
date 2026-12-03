@@ -20,7 +20,7 @@ function Pages() {
 }
 
 export function Notebook() {
-  const go = useGame(s => s.go);
+  const back = useGame(s => s.back);
   const [busy, setBusy] = useState(false);
   const download = async () => {
     setBusy(true);
@@ -30,7 +30,7 @@ export function Notebook() {
   return (
     <div className="nb-full">
       <div className="topbar">
-        <button className="btn panel" onClick={() => go({ name: 'world' })}><ArrowLeft size={18} />Back to the map</button>
+        <button className="btn panel" onClick={back}><ArrowLeft size={18} />Back</button>
         <div className="spacer" />
         <button className="btn primary" onClick={download} disabled={busy}><Download size={18} />{busy ? 'Preparing PDF…' : 'Download PDF'}</button>
       </div>
