@@ -4,7 +4,11 @@
 
 Everything you learn lands in a paper-style notebook with live formulas. You can download it as a PDF and keep it as a full course handbook for exams and interviews.
 
+**▶ Play it now: https://jayahareeswarreddy.github.io/gradient-isles/**
+
 > No login, no server: it runs entirely in the browser.
+
+The full product and technical spec, with the roadmap, is in [docs/SPEC.md](docs/SPEC.md).
 
 ## What makes it different
 
