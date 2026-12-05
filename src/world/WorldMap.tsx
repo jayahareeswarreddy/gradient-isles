@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Html, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import { BookOpen, Lock, Play, Sparkles, Star, X } from 'lucide-react';
 import { LEVELS, LOCKED_REGIONS, REGIONS, levelsOf, type RegionId } from '../curriculum';
 import { isAvailable, totalStars, useGame } from '../store';
-import { COL, Cloud, Explorer, FloatingIsland, Flat, Glow, Hut, Post, Tree, World, onSurface, planetGeometry, surfaceNoise, type HeightFn } from '../three/kit';
+import { COL, DPR, Cloud, Explorer, FloatingIsland, Flat, Glow, Hut, Post, Tree, World, onSurface, planetGeometry, surfaceNoise, type HeightFn } from '../three/kit';
 import { Shroom } from '../three/viz';
-import { Stars } from '../ui/LevelShell';
+import { Stars } from '../ui/Stars';
 
 type PlanetDef = { id: RegionId; R: number; pos: THREE.Vector3; hgt: HeightFn; color: (h: number) => string; water: boolean };
 const PLANETS: PlanetDef[] = [
@@ -17,9 +17,13 @@ const PLANETS: PlanetDef[] = [
   { id: 'classification', R: 3.2, pos: new THREE.Vector3(9, 0, 3), water: false, hgt: d => 0.12 + surfaceNoise(d) * 0.6, color: () => '#3E7F4A' },
 ];
 const dirAt = (lon: number, lat: number) => new THREE.Vector3(Math.cos(lat) * Math.cos(lon), Math.sin(lat), Math.cos(lat) * Math.sin(lon));
-const OVERVIEW = { p: new THREE.Vector3(-3, 13, 31), t: new THREE.Vector3(-3, 1.5, 1) };
+// Labels render into this fixed layer. Without a stable target, drei's Html moves each label once the
+// canvas connects its events, and the late unmount of the first root blanks a label (Basecamp's name went missing).
+type Layer = RefObject<HTMLDivElement>;
 
-function Planet({ def, available, selected, onSelect, done }: { def: PlanetDef; available: boolean; selected: boolean; onSelect: () => void; done: number }) {
+const OVERVIEW = { p: new THREE.Vector3(-6, 14, 35), t: new THREE.Vector3(-6, 1.5, 1) };   // wide enough that Basecamp and its name stay on screen
+
+function Planet({ def, available, selected, onSelect, done, layer }: { def: PlanetDef; available: boolean; selected: boolean; onSelect: () => void; done: number; layer: Layer }) {
   const geo = useMemo(() => planetGeometry(def.R, 14, def.hgt, available ? def.color : () => '#8B93A3'), [def, available]);
   const [hover, setHover] = useState(false);
   const region = REGIONS.find(r => r.id === def.id)!;
@@ -83,7 +87,7 @@ function Planet({ def, available, selected, onSelect, done }: { def: PlanetDef; 
       </mesh>
       {def.water && <mesh><icosahedronGeometry args={[def.R + 0.01, 8]} /><meshStandardMaterial color="#38BDF8" transparent opacity={0.82} flatShading roughness={0.2} /></mesh>}
       {available && decor}
-      <Html position={[0, def.R + 1.9, 0]} center zIndexRange={[10, 0]}>
+      <Html position={[0, def.R + 1.9, 0]} center zIndexRange={[10, 0]} portal={layer}>
         <div className={`planet-label${available ? '' : ' locked'}`}>
           <b>{!available && <Lock size={14} style={{ verticalAlign: -1, marginRight: 4 }} />}{region.name}</b>
           <span>{available ? `${done}/3 levels · ${region.subtitle}` : 'Finish the previous island'}</span>
@@ -123,12 +127,12 @@ function Bridge({ a, b }: { a: THREE.Vector3; b: THREE.Vector3 }) {
   );
 }
 
-function LockedPlanet({ pos, name }: { pos: [number, number, number]; name: string }) {
+function LockedPlanet({ pos, name, layer }: { pos: [number, number, number]; name: string; layer: Layer }) {
   const geo = useMemo(() => planetGeometry(2.6, 8, d => surfaceNoise(d) * 0.5, () => '#9AA3B2'), []);
   return (
     <group position={pos}>
       <mesh geometry={geo}><meshStandardMaterial vertexColors flatShading roughness={1} /></mesh>
-      <Html position={[0, 3.8, 0]} center zIndexRange={[10, 0]}>
+      <Html position={[0, 3.8, 0]} center zIndexRange={[10, 0]} portal={layer}>
         <div className="planet-label locked"><b><Lock size={13} style={{ verticalAlign: -1, marginRight: 4 }} />{name}</b><span>coming soon</span></div>
       </Html>
     </group>
@@ -180,6 +184,7 @@ export function WorldMap() {
   const { progress, route, go, seenIntro, dismissIntro } = useGame();
   const initial = route.name === 'world' && route.focus ? (route.focus as RegionId) : null;
   const [sel, setSel] = useState<RegionId | null>(initial);
+  const labels = useRef<HTMLDivElement>(null!);
   const avail = (r: RegionId) => isAvailable(progress, levelsOf(r)[0].id);
   const doneIn = (r: RegionId) => levelsOf(r).filter(l => progress[l.id]?.done).length;
   const doneAll = LEVELS.filter(l => progress[l.id]?.done).length;
@@ -199,22 +204,23 @@ export function WorldMap() {
   return (
     <>
       <div style={{ position: 'fixed', inset: 0 }}>
-        <Canvas shadows dpr={[1, 1.5]} camera={{ position: OVERVIEW.p.toArray(), fov: 45, near: 0.1, far: 600 }} onPointerMissed={close}
+        <Canvas shadows dpr={DPR} camera={{ position: OVERVIEW.p.toArray(), fov: 45, near: 0.1, far: 600 }} onPointerMissed={close}
           onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; }} aria-label="World map">
           <World />
-          {PLANETS.map(p => <Planet key={p.id} def={p} available={avail(p.id)} selected={sel === p.id} done={doneIn(p.id)} onSelect={() => pick(p.id)} />)}
+          {PLANETS.map(p => <Planet key={p.id} def={p} available={avail(p.id)} selected={sel === p.id} done={doneIn(p.id)} onSelect={() => pick(p.id)} layer={labels} />)}
           <Bridge a={b0[0]} b={b0[1]} />
           <Bridge a={b1[0]} b={b1[1]} />
           <Bridge a={b2[0]} b={b2[1]} />
           <Moons />
-          <LockedPlanet pos={[-17, 7, -20]} name={LOCKED_REGIONS[0]} />
-          <LockedPlanet pos={[17, 8, -22]} name={LOCKED_REGIONS[1]} />
-          <LockedPlanet pos={[0, 12, -30]} name={LOCKED_REGIONS[2]} />
+          <LockedPlanet pos={[-17, 7, -20]} name={LOCKED_REGIONS[0]} layer={labels} />
+          <LockedPlanet pos={[17, 8, -22]} name={LOCKED_REGIONS[1]} layer={labels} />
+          <LockedPlanet pos={[0, 12, -30]} name={LOCKED_REGIONS[2]} layer={labels} />
           <Clouds />
           <OrbitControls makeDefault enableDamping enablePan={false} minDistance={8} maxDistance={40} maxPolarAngle={1.5} autoRotate={!sel} autoRotateSpeed={0.25} />
           <Fly target={sel} />
           <Post bloom={0.5} />
         </Canvas>
+        <div ref={labels} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }} />
       </div>
 
       <header className="topbar">

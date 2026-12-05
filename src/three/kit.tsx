@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree, type ThreeElements } from '@react-three/fiber';
-import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
 import * as THREE from 'three';
 
 export const COL = {
@@ -29,7 +28,7 @@ export function World({ fogNear = 34, fogFar = 95, shadow = 22 }: { fogNear?: nu
     <>
       <hemisphereLight args={['#D6EBFF', '#1B2A3A', 1.15]} />
       <directionalLight position={[-12, 18, 12]} intensity={2.6} color="#FFF4E0" castShadow
-        shadow-mapSize={[2048, 2048]} shadow-camera-left={-shadow} shadow-camera-right={shadow}
+        shadow-mapSize={SMALL_SCREEN ? [1024, 1024] : [2048, 2048]} shadow-camera-left={-shadow} shadow-camera-right={shadow}
         shadow-camera-top={shadow} shadow-camera-bottom={-shadow} shadow-camera-far={80} shadow-bias={-0.0004} />
       <mesh position={[-42, 14, -64]}><sphereGeometry args={[3.2, 32, 16]} /><meshBasicMaterial color="#F4FBFF" fog={false} /></mesh>
       <Motes />
@@ -37,13 +36,14 @@ export function World({ fogNear = 34, fogFar = 95, shadow = 22 }: { fogNear?: nu
   );
 }
 
+/** Phones and small screens: lower resolution, no post-processing, bigger touch targets. */
+export const SMALL_SCREEN = typeof window !== 'undefined' && window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;
+export const DPR: [number, number] = SMALL_SCREEN ? [1, 1.25] : [1, 1.5];
+
+const PostFx = lazy(() => import('./post'));
 export function Post({ bloom = 0.55 }: { bloom?: number }) {
-  return (
-    <EffectComposer multisampling={4}>
-      <Bloom intensity={bloom} luminanceThreshold={0.95} luminanceSmoothing={0.2} mipmapBlur />
-      <Vignette offset={0.25} darkness={0.55} />
-    </EffectComposer>
-  );
+  if (SMALL_SCREEN) return null;
+  return <Suspense fallback={null}><PostFx bloom={bloom} /></Suspense>;
 }
 
 function Motes() {

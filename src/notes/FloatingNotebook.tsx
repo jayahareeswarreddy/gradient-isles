@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BookOpen, Download, GripVertical, Minus, NotebookPen, Plus } from 'lucide-react';
 import type { Level } from '../curriculum';
 import { useGame } from '../store';
+import { SMALL_SCREEN } from '../three/kit';
 import { NotePage } from './NotePage';
 import { downloadPdf } from './pdf';
 
@@ -18,6 +19,10 @@ export function FloatingNotebook({ level }: { level: Level }) {
   const [busy, setBusy] = useState(false);
   const drag = useRef<{ dx: number; dy: number } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  // phones: the open notebook would cover the whole level, so it starts folded on every visit
+  const [phoneOpen, setPhoneOpen] = useState(false);
+  const open = SMALL_SCREEN ? phoneOpen : notesOpen;
+  const toggle = SMALL_SCREEN ? () => setPhoneOpen(o => !o) : toggleNotes;
 
   // keep it on screen after resizes
   useEffect(() => {
@@ -76,7 +81,7 @@ export function FloatingNotebook({ level }: { level: Level }) {
   };
 
   return (
-    <div ref={ref} className={`notebook${notesOpen ? '' : ' min'}`} style={{ left: pos.x, top: pos.y, width: w }} role="complementary" aria-label="Notes">
+    <div ref={ref} className={`notebook${open ? '' : ' min'}`} style={{ left: pos.x, top: pos.y, width: w }} role="complementary" aria-label="Notes">
       {(['l', 'r'] as const).map(side => (
         <div key={side} className={`nb-resize ${side}`} role="separator" aria-orientation="vertical" tabIndex={0}
           aria-label={`Resize notes from the ${side === 'l' ? 'left' : 'right'} edge. Double-click for big view.`} title="Drag to resize · double-click for big view"
@@ -88,11 +93,11 @@ export function FloatingNotebook({ level }: { level: Level }) {
         <b>My notes</b>
         <button className="nb-btn" onClick={download} disabled={busy} aria-label="Download these notes as PDF" title="Download PDF"><Download size={18} /></button>
         <button className="nb-btn" onClick={() => go({ name: 'notebook' })} aria-label="Open the full notebook" title="Full notebook"><BookOpen size={18} /></button>
-        <button className="nb-btn" onClick={toggleNotes} aria-label={notesOpen ? 'Minimise notes' : 'Open notes'} title={notesOpen ? 'Minimise' : 'Open'}>
-          {notesOpen ? <Minus size={18} /> : <Plus size={18} />}
+        <button className="nb-btn" onClick={toggle} aria-label={open ? 'Minimise notes' : 'Open notes'} title={open ? 'Minimise' : 'Open'}>
+          {open ? <Minus size={18} /> : <Plus size={18} />}
         </button>
       </div>
-      {notesOpen && (
+      {open && (
         <>
           <div className="nb-body"><NotePage level={level} live={live} paged /></div>
           <div className="nb-foot">

@@ -1,14 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Check, Lightbulb, Map as MapIcon, Maximize2, Minimize2, SkipForward, Trophy } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, Lightbulb, Map as MapIcon, Maximize2, Minimize2, SkipForward, Trophy } from 'lucide-react';
 import { REGIONS, nextLevel, type Level } from '../curriculum';
 import { FloatingNotebook } from '../notes/FloatingNotebook';
 import { useGame } from '../store';
 import { Rich } from './Tex';
+import { Stars } from './Stars';
 
 export const starsFor = (score: number) => (score >= 0.9 ? 3 : score >= 0.7 ? 2 : 1);
-export function Stars({ n, size }: { n: number; size?: number }) {
-  return <span className="stars" style={{ fontSize: size }} aria-label={`${n} of 3 stars`}>{[0, 1, 2].map(i => <span key={i} className={i < n ? '' : 'off'}>★</span>)}</span>;
-}
 
 type Props = {
   level: Level;
@@ -29,6 +27,7 @@ export function LevelShell({ level, scene, children, status, result, meterLabel 
   const [focus, setFocus] = useState(false);
   const [hint, setHint] = useState(false);
   const [quiz, setQuiz] = useState(false);
+  const [sheet, setSheet] = useState(true);   // phones: the HUD is a bottom sheet that can fold down to its title
   const region = REGIONS.find(r => r.id === level.region)!;
   const stars = starsFor(starScore ?? score);
 
@@ -42,7 +41,10 @@ export function LevelShell({ level, scene, children, status, result, meterLabel 
       <div style={{ position: 'fixed', inset: 0 }}>{scene(focus)}</div>
       <button className="btn panel back" onClick={() => go({ name: 'world', focus: level.region })}><ArrowLeft size={18} />Map</button>
 
-      <aside className="hud panel" aria-label="Level">
+      <aside className={`hud panel${sheet ? '' : ' collapsed'}`} aria-label="Level">
+        <button className="sheet-grip" onClick={() => setSheet(o => !o)} aria-expanded={sheet} aria-label={sheet ? 'Hide level panel' : 'Show level panel'}>
+          <i />{sheet ? <ChevronDown size={18} /> : <ChevronUp size={18} />}
+        </button>
         <div className="eyebrow" style={{ color: region.accent }}>{region.name} · Level {level.n}</div>
         <h2>{level.title}</h2>
         <div className="topic"><span>Topic</span>{level.topic}</div>

@@ -1,8 +1,8 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, useRef, useState, type ComponentProps, type ReactNode, type RefObject } from 'react';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Html, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
-import { COL, Explorer, Flat, Glow, Post, Tree, World, planetGeometry, type HeightFn } from './kit';
+import { COL, DPR, SMALL_SCREEN, Explorer, Flat, Glow, Post, Tree, World, planetGeometry, type HeightFn } from './kit';
 
 export type Theme = 'shore' | 'valley' | 'forest';
 const R = 16;
@@ -25,6 +25,14 @@ export function boardMap(xd: [number, number], yd: [number, number]) {
   };
 }
 export type BoardMap = ReturnType<typeof boardMap>;
+
+// Board labels render into a fixed layer next to the canvas, so drei's Html never swaps its target
+// (that swap blanked labels and threw removeChild errors when leaving a level).
+const LabelLayer = createContext<RefObject<HTMLDivElement> | undefined>(undefined);
+/** drei Html that renders into the stage's label layer. Use it for every HTML label inside a Stage. */
+export function Label(props: Omit<ComponentProps<typeof Html>, 'portal'>) {
+  return <Html {...props} portal={useContext(LabelLayer)} />;
+}
 
 function Ground({ theme }: { theme: Theme }) {
   const t = GROUND[theme];
@@ -74,15 +82,15 @@ export function Board({ xLabel, yLabel, grid = [10, 8] }: { xLabel: string; yLab
         <meshStandardMaterial color="#0A1426" transparent opacity={0.72} roughness={0.35} />
       </mesh>
       <lineSegments geometry={lines}><lineBasicMaterial color="#94A3B8" transparent opacity={0.22} /></lineSegments>
-      <Html position={[BOARD.x1 - 0.2, BOARD.y0 - 0.45, 0]} center zIndexRange={[5, 0]}><div className="axis-label" style={axisStyle}>{xLabel} →</div></Html>
-      <Html position={[BOARD.x0 + 0.1, BOARD.y1 + 0.45, 0]} center zIndexRange={[5, 0]}><div className="axis-label" style={axisStyle}>↑ {yLabel}</div></Html>
+      <Label position={[BOARD.x1 - 0.2, BOARD.y0 - 0.45, 0]} center zIndexRange={[5, 0]}><div className="axis-label" style={axisStyle}>{xLabel} →</div></Label>
+      <Label position={[BOARD.x0 + 0.1, BOARD.y1 + 0.45, 0]} center zIndexRange={[5, 0]}><div className="axis-label" style={axisStyle}>↑ {yLabel}</div></Label>
     </group>
   );
 }
 const axisStyle: React.CSSProperties = { font: '600 13px Outfit, sans-serif', color: '#E2E8F0', whiteSpace: 'nowrap', textShadow: '0 1px 6px #000', pointerEvents: 'none' };
 
 /** A glowing orb you can drag on the board plane. onDrag receives world (X, Y). */
-export function Handle({ position, onDrag, color = COL.warn, size = 0.3 }: { position: [number, number, number]; onDrag: (X: number, Y: number) => void; color?: string; size?: number }) {
+export function Handle({ position, onDrag, color = COL.warn, size = SMALL_SCREEN ? 0.48 : 0.3 }: { position: [number, number, number]; onDrag: (X: number, Y: number) => void; color?: string; size?: number }) {
   const controls = useThree(s => s.controls) as unknown as { enabled: boolean } | null;
   const [hover, setHover] = useState(false);
   const [down, setDown] = useState(false);
@@ -143,8 +151,10 @@ function CameraRig({ focus }: { focus: boolean }) {
 
 /** Full 3D level scene. Children are placed in world space on the board. */
 export function Stage({ theme, focus, children, explorer = true }: { theme: Theme; focus: boolean; children: ReactNode; explorer?: boolean }) {
+  const labels = useRef<HTMLDivElement>(null!);
   return (
-    <Canvas shadows dpr={[1, 1.5]} camera={{ position: [2.2, 6.4, 16.5], fov: 42, near: 0.1, far: 600 }} gl={{ antialias: true }}
+    <LabelLayer.Provider value={labels}>
+    <Canvas shadows dpr={DPR} camera={{ position: [2.2, 6.4, 16.5], fov: 42, near: 0.1, far: 600 }} gl={{ antialias: true }}
       onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; }} aria-label="3D level">
       <World shadow={14} fogNear={focus ? 18 : 34} fogFar={focus ? 50 : 95} />
       <Ground theme={theme} />
@@ -155,5 +165,7 @@ export function Stage({ theme, focus, children, explorer = true }: { theme: Them
       <CameraRig focus={focus} />
       <Post />
     </Canvas>
+    <div ref={labels} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }} />
+    </LabelLayer.Provider>
   );
 }

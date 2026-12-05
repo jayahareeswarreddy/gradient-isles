@@ -2,6 +2,8 @@
 
 ### ▶ [Play it live: jayahareeswarreddy.github.io/gradient-isles](https://jayahareeswarreddy.github.io/gradient-isles/)
 
+![Gameplay: the island map, stepping gradient descent down a loss surface, and sliding a classification threshold](docs/media/gameplay.gif)
+
 **Learn machine learning by playing.** Gradient Isles is a 3D browser game in which you fly between floating islands. Each island teaches one part of machine learning through levels you play with your hands, not slides. You drag a regression line until the error squares shrink, roll a ball down a loss landscape to feel what a learning rate does, and move a decision threshold while a confusion matrix updates live.
 
 Everything you learn lands in a paper-style notebook with live formulas. You can download it as a PDF and keep it as a full course handbook for exams and interviews.
@@ -9,6 +11,17 @@ Everything you learn lands in a paper-style notebook with live formulas. You can
 > No login, no server: it runs entirely in the browser.
 
 The full product and technical spec, with the roadmap, is in [docs/SPEC.md](docs/SPEC.md).
+
+## Screenshots
+
+| | |
+|---|---|
+| ![World map with the four islands joined by rope bridges](docs/media/world-map.png) | ![Island card listing its levels, topics and stars](docs/media/island-card.png) |
+| **World map.** Each island is a chapter; locked ones show what is coming. | **Island card.** Levels with their topics, stars and locks. |
+| ![Roll downhill level: a ball steps down a 3D loss surface](docs/media/gradient-descent.png) | ![Pick the threshold level: the confusion matrix updates as the threshold moves](docs/media/threshold.png) |
+| **Gradient descent.** Pick a learning rate and step the ball down the loss surface. | **Precision and recall.** Slide the threshold and watch the confusion matrix change. |
+| ![Course notebook with one topic per page](docs/media/notebook.png) | <img src="docs/media/mobile-level.png" alt="A level on a phone, with the controls in a bottom sheet" width="220"> <img src="docs/media/mobile-collapsed.png" alt="The same level with the bottom sheet folded down" width="220"> |
+| **Course notebook.** 24 pages, 76 exam questions, downloadable as a PDF. | **On phones.** Controls sit in a bottom sheet you can fold away. |
 
 ## What makes it different
 
@@ -53,11 +66,20 @@ Other scripts:
 npm run build      # type-check and production build into dist/
 npm run preview    # serve the production build
 npm run typecheck
+npm test           # unit tests (Vitest) for the ML maths and the game store
 ```
+
+## Tests
+
+[`src/lib/math.test.ts`](src/lib/math.test.ts) checks the from-scratch maths: the closed-form line fit agrees with gradient descent and is the true minimum of MSE, polyfit recovers known polynomials, correlation is ±1 on perfect lines, log loss is ln 2 for a coin-flip model, and the seeded data is reproducible. [`src/store.test.ts`](src/store.test.ts) covers finishing and skipping levels, best-star keeping, unlock order, URL routes and what is saved to `localStorage`. CI runs them before every deploy, so a failing test blocks the release.
+
+## Performance
+
+Each screen and each big library is its own chunk. The world map loads about 340 KB gzipped (React, three.js and react-three-fiber); KaTeX and the notebook load only when a level or the notebook opens, PDF tools only when you download, and bloom post-processing after the scene is on screen. On phones and small screens the game renders at a lower resolution with smaller shadow maps, skips post-processing, uses larger drag handles and starts the notebook folded.
 
 ## Deployment
 
-The live game is at **https://jayahareeswarreddy.github.io/gradient-isles/**, hosted on GitHub Pages. Every push to `main` builds the site and deploys it automatically through [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
+The live game is at **https://jayahareeswarreddy.github.io/gradient-isles/**, hosted on GitHub Pages. Every push to `main` runs the tests, builds the site and deploys it automatically through [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 
 ## Where progress is stored
 

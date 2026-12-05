@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Html } from '@react-three/drei';
 import { levelById } from '../curriculum';
 import { houses, type House } from '../lib/math';
 import { useGame } from '../store';
 import { COL, Glow, Hut } from '../three/kit';
-import { Stage } from '../three/Stage';
+import { Label, Stage } from '../three/Stage';
 import { LevelShell } from '../ui/LevelShell';
 
 const level = levelById('data-1');
@@ -51,11 +50,11 @@ export default function Data1MeetData() {
               <group key={i} position={[x, 0.6, 0]}>
                 <mesh position={[0, h / 2, 0]} castShadow><boxGeometry args={[0.7, h, 0.7]} /><Glow color={isLabel ? COL.warn : COL.model} intensity={0.9} /></mesh>
                 <Hut position={[0, h, 0]} scale={0.75} />
-                <Html position={[0, -0.05, 0.6]} center zIndexRange={[5, 0]}>
+                <Label position={[0, -0.05, 0.6]} center zIndexRange={[5, 0]}>
                   <div style={{ font: '600 12px JetBrains Mono, monospace', color: '#E2E8F0', background: 'rgba(8,15,30,.75)', padding: '2px 6px', borderRadius: 6, whiteSpace: 'nowrap' }}>
                     #{i + 1} · {d[view]}
                   </div>
-                </Html>
+                </Label>
               </group>
             );
           })}

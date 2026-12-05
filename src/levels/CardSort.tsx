@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Html } from '@react-three/drei';
 import { C, levelById } from '../curriculum';
 import { useGame } from '../store';
 import { Glow } from '../three/kit';
-import { Stage } from '../three/Stage';
+import { Label, Stage } from '../three/Stage';
 import { LevelShell } from '../ui/LevelShell';
 
 export type Bucket = { id: string; label: string; short: string; color: string };
@@ -62,11 +61,11 @@ export function CardSort({ levelId, buckets, cards: deck }: { levelId: string; b
                 {Array.from({ length: n }, (_, j) => (
                   <mesh key={j} position={[0, 1.12 + j * 0.13, 0]} rotation={[0, j * 0.4, 0]}><boxGeometry args={[0.9, 0.08, 0.6]} /><Glow color={b.color} intensity={0.9} /></mesh>
                 ))}
-                <Html position={[0, 1.75 + n * 0.13, 0]} center zIndexRange={[5, 0]}>
+                <Label position={[0, 1.75 + n * 0.13, 0]} center zIndexRange={[5, 0]}>
                   <div style={{ font: '600 13px Outfit, sans-serif', color: '#F1F5F9', background: 'rgba(8,15,30,.8)', border: `1px solid ${b.color}`, padding: '4px 10px', borderRadius: 8, whiteSpace: 'nowrap', textAlign: 'center' }}>
                     {b.label}<div style={{ font: '500 11px Work Sans, sans-serif', color: '#94A3B8' }}>{n} card{n === 1 ? '' : 's'}</div>
                   </div>
-                </Html>
+                </Label>
               </group>
             );
           })}
