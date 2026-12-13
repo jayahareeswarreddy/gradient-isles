@@ -1,16 +1,22 @@
 # Gradient Isles
 
-### ▶ [Play it live: jayahareeswarreddy.github.io/gradient-isles](https://jayahareeswarreddy.github.io/gradient-isles/)
+**Learn machine learning in a free 3D browser game.** Fit a line, roll downhill on a loss surface and decide which predictions count as positive. No account or installation needed.
 
-![Gameplay: the island map, stepping gradient descent down a loss surface, and sliding a classification threshold](docs/media/gameplay.gif)
+[**Play Gradient Isles**](https://jayahareeswarreddy.github.io/gradient-isles/) &middot; [Open the course notebook](https://jayahareeswarreddy.github.io/gradient-isles/#/notebook) &middot; [Run locally](#run-it-locally)
 
-**Learn machine learning by playing.** Gradient Isles is a 3D browser game in which you fly between floating islands. Each island teaches one part of machine learning through levels you play with your hands, not slides. You drag a regression line until the error squares shrink, roll a ball down a loss landscape to feel what a learning rate does, and move a decision threshold while a confusion matrix updates live.
+[![Fly between islands, adjust the learning rate and move a classification threshold](docs/media/gameplay.gif)](https://jayahareeswarreddy.github.io/gradient-isles/)
 
-Everything you learn lands in a paper-style notebook with live formulas. You can download it as a PDF and keep it as a full course handbook for exams and interviews.
+## Try a challenge
 
-> No login, no server: it runs entirely in the browser.
+| Open a level | What to try |
+| --- | --- |
+| [Fit the line](https://jayahareeswarreddy.github.io/gradient-isles/#/level/reg-1) | Drag the line until the error squares are as small as you can make them. |
+| [Roll downhill](https://jayahareeswarreddy.github.io/gradient-isles/#/level/reg-2) | Increase the learning rate. Can you make the ball overshoot the minimum? |
+| [Pick the threshold](https://jayahareeswarreddy.github.io/gradient-isles/#/level/cls-3) | Move the threshold until you catch every positive. How many false alarms did that cost? |
 
-The full product and technical spec, with the roadmap, is in [docs/SPEC.md](docs/SPEC.md).
+New to ML? Start at **Basecamp** and explore **12 levels across 4 islands**. Your progress stays in your browser. The notebook includes worked examples, live formulas and **76 practice questions with answers**. Download it as a PDF for offline study.
+
+If you use Gradient Isles to learn or teach, [share feedback](https://github.com/jayahareeswarreddy/gradient-isles/issues) or star the repository to find it again.
 
 ## Screenshots
 
@@ -23,14 +29,6 @@ The full product and technical spec, with the roadmap, is in [docs/SPEC.md](docs
 | ![Course notebook with one topic per page](docs/media/notebook.png) | <img src="docs/media/mobile-level.png" alt="A level on a phone, with the controls in a bottom sheet" width="220"> <img src="docs/media/mobile-collapsed.png" alt="The same level with the bottom sheet folded down" width="220"> |
 | **Course notebook.** 24 pages, 76 exam questions, downloadable as a PDF. | **On phones.** Controls sit in a bottom sheet you can fold away. |
 
-## What makes it different
-
-- **Interactive, not passive.** Every concept is a level where you change something and see the maths react in real time.
-- **The maths is always visible.** Formulas in the notebook update with your own numbers while you play (KaTeX).
-- **A real course notebook.** It covers every topic, one per page, with worked examples by hand, common mistakes, the end-to-end ML workflow, a glossary and **76 exam and interview questions with answers**. You can download all of it as a multi-page A4 PDF.
-- **Made for beginners.** It starts from "what is ML?" and builds up. Each level shows the topic name, its goal, a hint and a real-world example. You can skip a level if you already know it.
-- **Your progress stays.** Stars, results and your place in the game are saved in the browser, and refreshing keeps you where you were.
-
 ## The islands
 
 | Island | Levels | Topics |
@@ -41,6 +39,8 @@ The full product and technical spec, with the roadmap, is in [docs/SPEC.md](docs
 | **Classification Forest** | Draw the border · How sure are we? · Pick the threshold | Linear classifiers and decision boundaries, logistic regression and log loss, the confusion matrix, precision and recall |
 
 Neural Network City, Vision Isle and Transformer Tower can be seen on the map as locked islands still to come.
+
+[Read the project roadmap](docs/SPEC.md)
 
 ## Tech stack
 
@@ -56,7 +56,7 @@ All the ML maths (least squares, gradient descent, polynomial fitting, sigmoid, 
 ## Run it locally
 
 ```bash
-npm install
+npm ci
 npm run dev        # http://localhost:5173
 ```
 
